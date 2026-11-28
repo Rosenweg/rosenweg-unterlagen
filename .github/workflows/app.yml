@@ -26,6 +26,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      mac:
+        description: macOS und iOS auch ohne Release bauen
+        type: boolean
+        default: false
 
 concurrency:
   group: app-${{ github.ref }}
@@ -48,6 +53,10 @@ jobs:
       paket: ch.rosenweg4303.unterlagen
       titel: Rosenweg Unterlagen
       veroeffentlichen: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+      stationen_seite: "rosenweg-dokumente"
+      mac: ${{ github.event_name == 'workflow_dispatch' && inputs.mac }}
+      # (nur index.html#dokumente, kein Eintrag in /api/stations/<id>/apps). Die Eingabe kommt
+      # mit rosenweg-basis#37; die App kommt bis dahin per paket.conf auf die Stationen.
     # nur bei Push auf main; bei pull_request leer (Debug-Signatur)
     secrets:
       ANDROID_KEYSTORE_BASE64: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.ANDROID_KEYSTORE_BASE64 || '' }}
@@ -61,3 +70,5 @@ jobs:
       NOTAR_ISSUER: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.NOTAR_ISSUER || '' }}
       WINDOWS_ZERTIFIKAT_PFX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.WINDOWS_ZERTIFIKAT_PFX || '' }}
       WINDOWS_ZERTIFIKAT_PASSWORT: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.WINDOWS_ZERTIFIKAT_PASSWORT || '' }}
+      PAKETE_APP_ID: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.PAKETE_APP_ID || '' }}
+      PAKETE_APP_KEY: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.PAKETE_APP_KEY || '' }}
