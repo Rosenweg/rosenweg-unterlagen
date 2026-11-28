@@ -48,6 +48,9 @@ jobs:
       paket: ch.rosenweg4303.unterlagen
       titel: Rosenweg Unterlagen
       veroeffentlichen: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+      # stationen_seite: bleibt leer – auf den Stationen gibt es keine eigene Dokumente-Seite
+      # (nur index.html#dokumente, kein Eintrag in /api/stations/<id>/apps). Die Eingabe kommt
+      # mit rosenweg-basis#37; die App kommt bis dahin per paket.conf auf die Stationen.
     # nur bei Push auf main; bei pull_request leer (Debug-Signatur)
     secrets:
       ANDROID_KEYSTORE_BASE64: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.ANDROID_KEYSTORE_BASE64 || '' }}

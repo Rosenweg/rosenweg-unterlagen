@@ -4,9 +4,9 @@
   "name": "Rosenweg Unterlagen",
   "repo": "Rosenweg/rosenweg-unterlagen",
   "paket": "ch.rosenweg4303.unterlagen",
-  "logo": "/img/apps/rosenweg-unterlagen.png",
+  "logo": "/img/apps/rosenweg-unterlagen.png?v=20261128",
   "reihenfolge": 100,
-  "text": "Die Unterlagen der Gemeinschaft: Ordner deiner STWEG ansehen, suchen, Neues sehen; für Ausschuss und Technik ablegen und ordnen.",
-  "fuer": "",
+  "text": "Die Unterlagen der Gemeinschaft: Ordner von Allgemein und deiner STWEG ansehen, suchen und sehen, was neu ist; PDF, Bilder und Office-Dateien direkt in der App. Einzelne Dateien für unterwegs merken.",
+  "fuer": "Für alle Bewohner und Eigentümer (Mieter sehen in ihrer STWEG den Ordner „bewohner“). Ablegen, ordnen, Kamera-Scan als PDF und Papierkorb: Ausschuss für Allgemein und seine STWEG, Technik und Präsident überall.",
   "technik": false
 }

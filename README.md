@@ -20,6 +20,10 @@ eigen macht.
 
 Herunterladen: [www.rosenweg4303.ch/apps](https://www.rosenweg4303.ch/apps).
 
+## Was sie kann
+
+Die offizielle Ablage der Gemeinschaft (Entscheide Stefan 28.11.2026): lesen, suchen, sehen was neu ist, Vorschau; ablegen und ordnen nach den Rechten des Portals. Bearbeiten mit Euro-Office geht über „In Nextcloud bearbeiten“, Projektordner pflegt Rosenweg Projekte. Die App spricht nur `/api/documents…` der Haupt-API (Website `api/lib/unterlagen.js`): `documents-ordner`, `-suche`, `-neu`, `-rechte`, `-kennung/:id`, `-fassungen`, `documents-preview` (GET) sowie Hochladen/Verschieben/Papierkorb wie die Web-Seite. Verweise: `rosenweg://unterlagen/datei/<kennung>` und `rosenweg://unterlagen/ordner/<pfad>` (`lib/verweis.dart`).
+
 ## Bedienung
 
 Siehe [docs/anleitung.md](docs/anleitung.md).
