@@ -8,8 +8,8 @@ import 'package:rosenweg_basis/rosenweg_basis.dart';
 import 'modelle.dart';
 
 /// Gemerkte Dateien zum Lesen ohne Netz (Entscheid E4 28.11.2026): nur
-/// einzelne Dateien, nur auf eigenen Geraeten – nie auf geteilten Telefonen
-/// oder Stationen. Mit Stand-Datum. Beim Abmelden wird alles geloescht.
+/// einzelne Dateien, auf eigenen Geraeten und geteilten Telefonen – nie auf
+/// Stationen. Mit Stand-Datum. Beim Abmelden wird alles geloescht.
 ///
 /// Inhalt im Ordner fuer App-Daten (`gemerkt/`), Liste in [AppSpeicher].
 class Merkliste extends ChangeNotifier {

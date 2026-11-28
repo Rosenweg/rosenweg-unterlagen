@@ -113,11 +113,10 @@ class _OrdnerSeiteState extends State<OrdnerSeite> {
     }
   }
 
-  /// Schreiben hier anbieten? Nicht auf geteilten Telefonen (E10), nicht in
-  /// Projektordnern (E8: dort Rosenweg Projekte).
+  /// Schreiben hier anbieten? Nicht in Projektordnern (E8: dort Rosenweg Projekte).
   bool get _schreiben {
     final i = _inhalt;
-    return i != null && i.schreiben && !stand.geteilt && i.projekt == null;
+    return i != null && i.schreiben && i.projekt == null;
   }
 
   Future<void> _hochladenMenue() async {
@@ -158,7 +157,7 @@ class _OrdnerSeiteState extends State<OrdnerSeite> {
     if (i == null) return const [];
     final glocke = stand.benachrichtigen.contains(i.pfad);
     final punkte = <PopupMenuEntry<String>>[
-      if (stand.eigenesGeraet && i.pfad.isNotEmpty)
+      if (stand.benachrichtigenMoeglich && i.pfad.isNotEmpty)
         CheckedPopupMenuItem(value: 'glocke', checked: glocke, child: const Text('Bei neuen Dateien benachrichtigen')),
       if (i.nextcloud != null && !stand.geteilt) const PopupMenuItem(value: 'nextcloud', child: Text('In Nextcloud öffnen')),
       if (i.projekt != null && !stand.geteilt) const PopupMenuItem(value: 'projekt', child: Text('In Rosenweg Projekte öffnen')),
@@ -218,11 +217,6 @@ class _OrdnerSeiteState extends State<OrdnerSeite> {
                   label: const Text('In Rosenweg Projekte öffnen'),
                 ),
               ),
-            ),
-          if (stand.geteilt && i.pfad.isEmpty)
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 12, 16, 4),
-              child: Hinweis('Geteiltes Telefon: Unterlagen lesen und ansehen. Hochladen, Merken und Teilen gehen an einem eigenen Gerät oder an einer Station.'),
             ),
           if (leer)
             const Padding(

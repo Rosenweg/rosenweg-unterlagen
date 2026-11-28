@@ -153,7 +153,7 @@ class NeuSeite extends StatelessWidget {
                   const Padding(padding: EdgeInsets.all(24), child: Center(child: Text('Nichts Neues.'))),
                 for (final d in stand.neu) DateiZeile(stand: stand, datei: d, mitOrdner: true),
                 if (stand.neuMehr) const Padding(padding: EdgeInsets.all(16), child: Text('Es gibt noch mehr Neues; hier stehen die neuesten 200.')),
-                if (stand.eigenesGeraet)
+                if (stand.benachrichtigenMoeglich)
                   Padding(
                     padding: const EdgeInsets.all(16),
                     child: Hinweis(stand.benachrichtigen.isEmpty
@@ -201,7 +201,7 @@ class GemerktSeite extends StatelessWidget {
   }
 }
 
-/// Papierkorb (wer irgendwo schreiben darf; nicht auf geteilten Telefonen).
+/// Papierkorb (wer irgendwo schreiben darf).
 class PapierkorbSeite extends StatefulWidget {
   const PapierkorbSeite({super.key, required this.stand});
   final UnterlagenStand stand;
