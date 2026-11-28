@@ -19,8 +19,8 @@ import 'ordner.dart';
 ///    STWEG, Projekte lesend), mit Datum, „Neu“ und Vorschau
 ///  * Neu: was seit dem letzten Oeffnen dazukam oder sich aenderte
 ///  * Suche: nach Name und Ordner
-///  * Gemerkt: Dateien fuer ohne Netz (nur eigene Geraete)
-///  * Papierkorb: wer irgendwo ablegen darf (nicht auf geteilten Telefonen)
+///  * Gemerkt: Dateien fuer ohne Netz (eigene Geraete und geteilte Telefone)
+///  * Papierkorb: wer irgendwo ablegen darf
 ///
 /// Farbe (basis#36): rot alle, blau wer irgendwo schreiben darf (Recht
 /// „dokumente“ = write aus /api/auth/me), gruen Technik/Praesident.
@@ -119,7 +119,7 @@ class _HauptState extends State<Haupt> {
     if (!_gestartet) return;
     await stand.laden();
     // Am Computer fragt kein System im Hintergrund: solange die App laeuft
-    if (!HintergrundAbfrage.vomSystem && stand.eigenesGeraet && stand.benachrichtigen.isNotEmpty) {
+    if (!HintergrundAbfrage.vomSystem && stand.benachrichtigenMoeglich && stand.benachrichtigen.isNotEmpty) {
       await HintergrundAbfrage.einmal(widget.sitzung.app, unterlagenAbfrage, sitzung: widget.sitzung);
     }
   }

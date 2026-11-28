@@ -37,7 +37,7 @@ class _DateiSeiteState extends State<DateiSeite> {
 
   UnterlagenStand get stand => widget.stand;
 
-  bool get _schreiben => _d.schreiben && !stand.geteilt && _d.projekt == null;
+  bool get _schreiben => _d.schreiben && _d.projekt == null;
 
   @override
   void initState() {
@@ -217,7 +217,7 @@ class _DateiSeiteState extends State<DateiSeite> {
         const PopupMenuItem(value: 'projekt', child: ListTile(leading: Icon(Icons.open_in_new), title: Text('In Rosenweg Projekte öffnen'))),
       if (_schreiben) ...[
         const PopupMenuDivider(),
-        if (_d.nextcloud != null)
+        if (_d.nextcloud != null && !stand.geteilt)
           const PopupMenuItem(value: 'nextcloud', child: ListTile(leading: Icon(Icons.edit_document), title: Text('In Nextcloud bearbeiten'))),
         const PopupMenuItem(value: 'ersetzen', child: ListTile(leading: Icon(Icons.published_with_changes), title: Text('Neue Fassung hochladen'))),
         const PopupMenuItem(value: 'umbenennen', child: ListTile(leading: Icon(Icons.drive_file_rename_outline), title: Text('Umbenennen'))),
@@ -316,7 +316,7 @@ class _AngabenState extends State<_Angaben> {
       if (mounted) {
         setState(() {
           _fassungen = r.fassungen;
-          _zurueck = r.wiederherstellen && !widget.stand.geteilt && widget.datei.projekt == null;
+          _zurueck = r.wiederherstellen && widget.datei.projekt == null;
         });
       }
     } catch (e) {

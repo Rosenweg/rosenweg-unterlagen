@@ -51,16 +51,20 @@ class UnterlagenStand extends ChangeNotifier {
   /// Ordnerseiten laden dann neu.
   final geaendert = ValueNotifier<int>(0);
 
-  /// Geteiltes Telefon: nur lesen, nichts behalten (E10).
+  /// Geteiltes Telefon (dieselben Rechte wie am eigenen Geraet; beim Abmelden
+  /// raeumt Rosenweg Geraet die App-Daten weg).
   bool get geteilt => sitzung.geteiltesTelefon;
   bool get station => _station ?? RosenwegStation.erkannt;
 
-  /// Eigenes Geraet: Merken (offline), Teilen, Benachrichtigungen (E4, E5).
-  bool get eigenesGeraet => !geteilt && !station;
+  /// Telefon oder eigenes Geraet (keine Station): Merken (offline), Teilen (E4).
+  bool get eigenesGeraet => !station;
 
-  /// Schreiben ueberhaupt anbieten? Nie auf geteilten Telefonen; sonst
-  /// entscheidet die API je Ordner.
-  bool get schreibenMoeglich => !geteilt && rechte.schreiben;
+  /// Benachrichtigungen: nicht auf geteilten Telefonen und Stationen (E5);
+  /// dort wechselt die Person, das bleibt eine offene Frage.
+  bool get benachrichtigenMoeglich => !geteilt && !station;
+
+  /// Schreiben ueberhaupt anbieten? Die API entscheidet je Ordner.
+  bool get schreibenMoeglich => rechte.schreiben;
 
   Merkliste? get merkliste => eigenesGeraet ? _merkliste : null;
 
@@ -76,12 +80,13 @@ class UnterlagenStand extends ChangeNotifier {
       await sp.schreiben('$_schluesselGeoeffnet:$email', DateTime.now().millisecondsSinceEpoch);
       final b = await sp.lesen(schluesselBenachrichtigen);
       benachrichtigen = {for (final o in (b is List ? b : const [])) '$o'};
-      if (eigenesGeraet) {
-        _merkliste ??= Merkliste(speicher: sp, nurImSpeicher: _nurImSpeicher);
-        await _merkliste!.laden();
-      }
     } else {
       schwelle = DateTime.now().subtract(neuOhneMerken);
+    }
+    if (eigenesGeraet) {
+      final sp = await _sp();
+      _merkliste ??= Merkliste(speicher: sp, nurImSpeicher: _nurImSpeicher);
+      await _merkliste!.laden();
     }
     await laden();
   }
@@ -118,7 +123,7 @@ class UnterlagenStand extends ChangeNotifier {
   }
 
   Future<void> benachrichtigenSetzen(String ordner, bool an) async {
-    if (!eigenesGeraet) return;
+    if (!benachrichtigenMoeglich) return;
     final neuSet = {...benachrichtigen};
     an ? neuSet.add(ordner) : neuSet.remove(ordner);
     benachrichtigen = neuSet;

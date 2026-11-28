@@ -257,16 +257,17 @@ void main() {
     expect(find.text('merkblatt-entsorgung-2026.pdf'), findsNothing);
   });
 
-  testWidgets('Geteiltes Telefon: nur lesen, kein Merken, kein Teilen, kein Papierkorb (E10)', (t) async {
+  testWidgets('Geteiltes Telefon: dieselben Rechte wie am eigenen Geraet, nur keine Benachrichtigungen', (t) async {
     await zeigen(t, geteilt: true);
-    expect(find.text('Gemerkt'), findsNothing);
-    expect(find.text('Papierkorb'), findsNothing);
-    expect(find.textContaining('Geteiltes Telefon'), findsOneWidget);
+    expect(find.text('Gemerkt'), findsOneWidget);
+    expect(find.text('Papierkorb'), findsOneWidget);
+    expect(find.textContaining('Geteiltes Telefon'), findsNothing);
+    expect(find.textContaining('Benachrichtigungen für'), findsNothing);
     await oeffnen(t, 'STWEG 3 – Rosenweg 9');
-    expect(find.text('Hinzufügen'), findsNothing);
+    expect(find.text('Hinzufügen'), findsOneWidget);
     await oeffnen(t, 'notizen.txt');
-    expect(find.byTooltip('Teilen'), findsNothing);
-    expect(find.byTooltip('Merken (auch ohne Netz)'), findsNothing);
+    expect(find.byTooltip('Teilen'), findsOneWidget);
+    expect(find.byTooltip('Merken (auch ohne Netz)'), findsOneWidget);
   });
 
   testWidgets('Station: Ablegen ja, Merken und Teilen nein', (t) async {
