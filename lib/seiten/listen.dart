@@ -2,7 +2,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:rosenweg_basis/rosenweg_basis.dart';
+import 'package:rosenweg_basis/rosenweg_basis.dart' hide zeitpunktText;
 
 import '../modelle.dart';
 import '../stand.dart';
