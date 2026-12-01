@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import 'dart:typed_data';
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:rosenweg_basis/rosenweg_basis.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -138,29 +137,47 @@ Future<void> dateienHochladen(BuildContext context, UnterlagenStand stand, Strin
   }
 }
 
-/// Mit der Kamera Seiten fotografieren und als ein PDF hochladen.
+/// Seiten zu einem PDF machen und hochladen. Auf Telefonen fotografiert man
+/// sie mit der Kamera; am Computer waehlt man Bilddateien (Scan, Foto), die
+/// in der Reihenfolge der Namen zu den Seiten werden.
 Future<void> kameraPdf(BuildContext context, UnterlagenStand stand, String ordner) async {
   final seiten = <Uint8List>[];
-  while (true) {
-    final foto = await fotoAufnehmen(context, maxKante: 2400, qualitaet: 80);
-    if (!context.mounted) return;
-    if (foto != null) seiten.add(foto.bytes);
-    if (seiten.isEmpty) return;
-    final weiter = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text(seiten.length == 1 ? '1 Seite' : '${seiten.length} Seiten'),
-        content: const Text('Noch eine Seite fotografieren oder das PDF hochladen?'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Abbrechen')),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Weitere Seite')),
-          FilledButton(onPressed: () => Navigator.pop(c, false), child: const Text('Fertig')),
-        ],
-      ),
-    );
-    if (!context.mounted || weiter == null) return;
-    if (!weiter) break;
+  if (kameraFuerFotos) {
+    while (true) {
+      final foto = await fotoAufnehmen(context, maxKante: 2400, qualitaet: 80);
+      if (!context.mounted) return;
+      if (foto != null) seiten.add(foto.bytes);
+      if (seiten.isEmpty) return;
+      final weiter = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: Text(seiten.length == 1 ? '1 Seite' : '${seiten.length} Seiten'),
+          content: const Text('Noch eine Seite fotografieren oder das PDF hochladen?'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c), child: const Text('Abbrechen')),
+            TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Weitere Seite')),
+            FilledButton(onPressed: () => Navigator.pop(c, false), child: const Text('Fertig')),
+          ],
+        ),
+      );
+      if (!context.mounted || weiter == null) return;
+      if (!weiter) break;
+    }
+  } else {
+    final dateien = await dateienWaehlen(context, arten: const [DateiArt.bilder], mehrere: true, hoechstens: 50 * 1024 * 1024);
+    if (dateien.isEmpty || !context.mounted) return;
+    dateien.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    try {
+      for (final d in dateien) {
+        seiten.add(await compute(bildAlsJpeg, d.bytes));
+      }
+    } catch (e) {
+      Protokoll.schreiben('Bilder als PDF', e);
+      if (context.mounted) zeigeMeldung(context, 'Ein Bild lässt sich nicht lesen. Bitte JPEG oder PNG wählen.', fehler: true);
+      return;
+    }
   }
+  if (!context.mounted) return;
   final Uint8List pdf;
   try {
     pdf = pdfAusJpegs(seiten);

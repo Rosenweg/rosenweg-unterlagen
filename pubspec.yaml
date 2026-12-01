@@ -26,6 +26,8 @@ dependencies:
   url_launcher: ^6.3.3
   # Ordner fuer gemerkte Dateien (die Basis bringt es schon mit)
   path_provider: ^2.1.5
+  # Bilddateien (PNG, WebP ...) fuer „Bilder als PDF“ am Computer in JPEG wandeln
+  image: ^4.13.1
 
 dev_dependencies:
   flutter_test:

@@ -129,13 +129,12 @@ class _OrdnerSeiteState extends State<OrdnerSeite> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(leading: const Icon(Icons.upload_file), title: const Text('Datei hochladen'), onTap: () => Navigator.pop(c, 'datei')),
-            if (kameraFuerFotos)
-              ListTile(
-                leading: const Icon(Icons.document_scanner_outlined),
-                title: const Text('Mit der Kamera als PDF'),
-                subtitle: const Text('Seiten fotografieren, ein PDF hochladen'),
-                onTap: () => Navigator.pop(c, 'kamera'),
-              ),
+            ListTile(
+              leading: const Icon(Icons.document_scanner_outlined),
+              title: Text(kameraFuerFotos ? 'Mit der Kamera als PDF' : 'Bilder als PDF'),
+              subtitle: Text(kameraFuerFotos ? 'Seiten fotografieren, ein PDF hochladen' : 'Bilddateien wählen (Scan, Foto), ein PDF hochladen'),
+              onTap: () => Navigator.pop(c, 'kamera'),
+            ),
             ListTile(leading: const Icon(Icons.create_new_folder_outlined), title: const Text('Neuer Ordner'), onTap: () => Navigator.pop(c, 'ordner')),
           ],
         ),
