@@ -6,6 +6,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:rosenweg_basis/rosenweg_basis.dart';
 import 'package:rosenweg_unterlagen/abfrage.dart';
 import 'package:rosenweg_unterlagen/app.dart';
@@ -372,6 +373,28 @@ void main() {
     expect(pdf, contains('/Filter /DCTDecode'));
     expect(pdf.trimRight(), endsWith('%%EOF'));
     expect(() => jpegGroesse(Uint8List.fromList([1, 2, 3, 4])), throwsFormatException);
+  });
+
+  test('Bilder als PDF am Computer: PNG wird JPEG, Drehung und Grösse stimmen', () {
+    final png = Uint8List.fromList(img.encodePng(img.Image(width: 300, height: 100)));
+    final jpeg = bildAlsJpeg(png, maxKante: 150);
+    expect(jpeg[0], 0xFF);
+    expect(jpeg[1], 0xD8);
+    expect(jpegGroesse(jpeg), (150, 50, 3), reason: 'lange Kante auf 150 verkleinert');
+    expect(() => bildAlsJpeg(Uint8List.fromList([1, 2, 3])), throwsFormatException);
+    expect(latin1.decode(pdfAusJpegs([jpeg])), contains('/Count 1'));
+  });
+
+  testWidgets('Desktop: „Bilder als PDF“ statt Kamera im Hinzufügen-Menü', (t) async {
+    RosenwegPlattform.plattformFuerTests = TargetPlatform.linux;
+    addTearDown(() => RosenwegPlattform.plattformFuerTests = null);
+    await zeigen(t);
+    await oeffnen(t, 'STWEG 3 – Rosenweg 9');
+    await t.tap(find.text('Hinzufügen'));
+    await t.pumpAndSettle();
+    expect(find.text('Datei hochladen'), findsOneWidget);
+    expect(find.text('Bilder als PDF'), findsOneWidget);
+    expect(find.text('Mit der Kamera als PDF'), findsNothing);
   });
 
   test('Modelle: Projekt, Ordner, Schreibrechte', () {

@@ -2,6 +2,8 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:image/image.dart' as img;
+
 /// PDF aus JPEG-Fotos (Kamera-Scan, Entscheid 28.11.2026: Blau laedt mit der
 /// Kamera direkt ein PDF hoch). Jede Seite ein Foto in voller Seite, A4
 /// hoch oder quer je nach Foto. Ohne weiteres Paket: JPEG geht unveraendert
@@ -85,4 +87,17 @@ Uint8List pdfAusJpegs(List<Uint8List> jpegs) {
     i += 2 + len;
   }
   throw const FormatException('JPEG ohne Grössenangabe');
+}
+
+/// Beliebige Bilddatei (JPEG, PNG, WebP ...) als JPEG fuer [pdfAusJpegs]:
+/// EXIF-Drehung uebernehmen, auf hoechstens [maxKante] Pixel verkleinern.
+/// Am Computer gibt es keine Kamera, die schon ein passendes JPEG liefert.
+/// Kein lesbares Bild: [FormatException].
+Uint8List bildAlsJpeg(Uint8List bytes, {int maxKante = 2400, int qualitaet = 80}) {
+  final b = img.decodeImage(bytes);
+  if (b == null) throw const FormatException('kein lesbares Bild');
+  var o = img.bakeOrientation(b);
+  final lang = o.width > o.height ? o.width : o.height;
+  if (lang > maxKante) o = o.width >= o.height ? img.copyResize(o, width: maxKante) : img.copyResize(o, height: maxKante);
+  return img.encodeJpg(o, quality: qualitaet);
 }
