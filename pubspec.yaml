@@ -21,7 +21,7 @@ dependencies:
   rosenweg_basis:
     git:
       url: https://github.com/Rosenweg/rosenweg-basis.git
-      ref: v0.11.1
+      ref: v0.12.1
   # „In Nextcloud bearbeiten“, „In Rosenweg Projekte öffnen“ (die Basis bringt es schon mit)
   url_launcher: ^6.3.3
   # Ordner fuer gemerkte Dateien (die Basis bringt es schon mit)
