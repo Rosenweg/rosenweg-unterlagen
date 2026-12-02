@@ -104,7 +104,7 @@ void main() {
     expect(find.text('Hinzufügen'), findsNothing);
   });
 
-  testWidgets('Farben: Ausschuss blau, Verwaltung nur mit „projekte“ = schreiben blau, Technik grün', (t) async {
+  testWidgets('Farben: Ausschuss blau, Verwaltung nur mit „projekte“ = schreiben blau, Technik blau', (t) async {
     var (_, s, _) = await zeigen(t);
     expect(s.farbe.value, RosenwegGruppe.verwaltung);
     (_, s, _) = await zeigen(t, attrappe: Attrappe(gruppen: verwaltung, projekte: 'read'));
@@ -112,7 +112,7 @@ void main() {
     (_, s, _) = await zeigen(t, attrappe: Attrappe(gruppen: verwaltung, projekte: 'write'));
     expect(s.farbe.value, RosenwegGruppe.verwaltung);
     (_, s, _) = await zeigen(t, attrappe: Attrappe(gruppen: const ['technik']));
-    expect(s.farbe.value, RosenwegGruppe.technik);
+    expect(s.farbe.value, RosenwegGruppe.verwaltung);
   });
 
   testWidgets('Projektordner nur lesend, mit Sprung in Rosenweg Projekte (E8)', (t) async {
@@ -408,7 +408,7 @@ void main() {
   test('Kennung, Ordner und Logo passen zusammen', () {
     expect(appAngaben.kennung, 'ch.rosenweg4303.unterlagen');
     expect(appAngaben.farbRechte, {'dokumente'});
-    for (final f in ['', '-verwaltung', '-technik']) {
+    for (final f in ['', '-verwaltung']) {
       expect(File('assets/logo/${appAngaben.ordner}$f-512.png').existsSync(), isTrue);
       expect(File('assets/logo/${appAngaben.ordner}$f-klein.png').existsSync(), isTrue);
     }
