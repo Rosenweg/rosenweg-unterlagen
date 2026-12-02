@@ -20,9 +20,9 @@ const appAngaben = RosenwegApp(
   // Farbe nach der freigeschalteten Funktion (rosenweg_basis docs/gruppenfarbe.md,
   // Entscheid E2 28.11.2026): rot lesen; blau, wer irgendwo in der Ablage
   // schreiben darf (abgeleitetes Recht „dokumente“ = write in /api/auth/me:
-  // Ausschuss, Verwaltung mit „projekte“ = schreiben); gruen Technik/Praesident
+  // Ausschuss, Verwaltung mit „projekte“ = schreiben); blau auch Technik/Praesident
   // (alles, auch gesperrte Ordner).
-  farbGruppen: {RosenwegGruppe.verwaltung, RosenwegGruppe.technik},
+  farbGruppen: {RosenwegGruppe.verwaltung},
   farbRechte: {'dokumente'},
 );
 
