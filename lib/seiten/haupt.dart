@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:rosenweg_basis/rosenweg_basis.dart';
 
 import '../abfrage.dart';
+import '../app.dart';
 import '../modelle.dart';
 import '../stand.dart';
 import '../unterlagen_api.dart';
@@ -59,10 +60,15 @@ class _HauptState extends State<Haupt> {
     super.initState();
     // Abmelden (Konto-Menue oder Einstellungen): gemerkte Dateien und
     // Benachrichtigungen auf diesem Geraet loeschen, Abfrage im Hintergrund abmelden
-    _abmeldenAbmelden = widget.sitzung.vorAbmelden(() async {
-      await stand.abmelden();
-      await HintergrundAbfrage.abmelden(widget.sitzung.app);
-    });
+    // (nicht in der Vorfuehrung: die echten Dateien und die Anmeldung beim System bleiben)
+    if (!vorfuehrungLaeuft) {
+      _abmeldenAbmelden = widget.sitzung.vorAbmelden(() async {
+        await stand.abmelden();
+        await HintergrundAbfrage.abmelden(widget.sitzung.app);
+      });
+    }
+    // Meldung (Push) bei offener App: neu laden
+    neueDaten.addListener(_neueDaten);
     stand.starten().whenComplete(() {
       if (mounted) setState(() => _gestartet = true);
     });
@@ -80,7 +86,7 @@ class _HauptState extends State<Haupt> {
       _abos.add(Benachrichtigung.angetippt.listen((z) => _ziel(z)));
       final z = await Benachrichtigung.startZiel();
       if (z != null) await _ziel(z);
-      if (stand.geteilt) return;
+      if (stand.geteilt || vorfuehrungLaeuft) return;
       await widget.hintergrund?.call();
     } catch (e) {
       Protokoll.schreiben('Benachrichtigungen', e);
@@ -124,17 +130,23 @@ class _HauptState extends State<Haupt> {
     return i.dateien.where((d) => d.pfad == pfad).firstOrNull;
   }
 
+  void _neueDaten() {
+    if (!mounted || !_gestartet || vorfuehrungLaeuft) return;
+    stand.laden().whenComplete(() => stand.geaendert.value++); // offene Ordner laden neu
+  }
+
   Future<void> _nachfragen() async {
     if (!_gestartet) return;
     await stand.laden();
     // Am Computer fragt kein System im Hintergrund: solange die App laeuft
-    if (!HintergrundAbfrage.vomSystem && stand.benachrichtigenMoeglich && stand.benachrichtigen.isNotEmpty) {
+    if (!HintergrundAbfrage.vomSystem && !vorfuehrungLaeuft && stand.benachrichtigenMoeglich && stand.benachrichtigen.isNotEmpty) {
       await HintergrundAbfrage.einmal(widget.sitzung.app, unterlagenAbfrage, sitzung: widget.sitzung);
     }
   }
 
   @override
   void dispose() {
+    neueDaten.removeListener(_neueDaten);
     _abmeldenAbmelden?.call();
     for (final a in _abos) {
       a.cancel();
