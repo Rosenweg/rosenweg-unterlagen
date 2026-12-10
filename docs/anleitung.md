@@ -31,7 +31,7 @@ Unten (am Computer links) gibt es diese Bereiche:
 - **Merken** (Häkchen-Symbol) hält die Datei für ohne Netz bereit.
 - **Mehr** bietet „Angaben und frühere Fassungen“, „Im Ordner zeigen“ und „Link kopieren“. Der Link bleibt gültig, auch wenn die Datei umbenannt oder verschoben wird.
 
-**Benachrichtigung**: Wähle in einem Ordner oben rechts „Bei neuen Dateien benachrichtigen“, zum Beispiel bei den Protokollen deiner STWEG. Das Gerät meldet dann neue Dateien in diesem Ordner, auch solche, die über die Netzwerkfreigabe oder die Nextcloud abgelegt wurden. Die Benachrichtigung gibt es nur auf eigenen Geräten.
+**Benachrichtigung**: Wähle in einem Ordner oben rechts „Bei neuen Dateien benachrichtigen“, zum Beispiel bei den Protokollen deiner STWEG. Das Gerät meldet dann neue Dateien in diesem Ordner, auch solche, die über die Netzwerkfreigabe oder die Nextcloud abgelegt wurden. Die Benachrichtigung gibt es nur auf eigenen Geräten. Alle Ordner mit Benachrichtigung siehst und schaltest du im Konto-Menü unter „Einstellungen“.
 
 **Ablegen** dürfen der Ausschuss (in Allgemein und in seiner STWEG) sowie Technik und Präsident (überall). Für sie ist die App blau bzw. grün.
 
@@ -46,7 +46,7 @@ Unten (am Computer links) gibt es diese Bereiche:
 
 **Stationen**: Wie am eigenen Computer, aber ohne Merken und Teilen.
 
-**Technik/Präsident**: Druckertreiber, `.DS_Store` und `desktop.ini` sind ausgeblendet. Im Ordnermenü zeigt „Alles zeigen“ sie wieder an.
+**Technik/Präsident**: Druckertreiber, `.DS_Store` und `desktop.ini` sind ausgeblendet. Im Konto-Menü unter „Einstellungen“ zeigt „Alles zeigen“ sie wieder an.
 
 ## Aktualisieren
 

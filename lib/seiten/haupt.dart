@@ -9,6 +9,7 @@ import '../modelle.dart';
 import '../stand.dart';
 import '../unterlagen_api.dart';
 import '../verweis.dart';
+import 'einstellungen.dart';
 import 'listen.dart';
 import 'ordner.dart';
 
@@ -51,9 +52,17 @@ class _HauptState extends State<Haupt> {
   int _sprung = 0;
   bool _gestartet = false;
 
+  void Function()? _abmeldenAbmelden;
+
   @override
   void initState() {
     super.initState();
+    // Abmelden (Konto-Menue oder Einstellungen): gemerkte Dateien und
+    // Benachrichtigungen auf diesem Geraet loeschen, Abfrage im Hintergrund abmelden
+    _abmeldenAbmelden = widget.sitzung.vorAbmelden(() async {
+      await stand.abmelden();
+      await HintergrundAbfrage.abmelden(widget.sitzung.app);
+    });
     stand.starten().whenComplete(() {
       if (mounted) setState(() => _gestartet = true);
     });
@@ -126,6 +135,7 @@ class _HauptState extends State<Haupt> {
 
   @override
   void dispose() {
+    _abmeldenAbmelden?.call();
     for (final a in _abos) {
       a.cancel();
     }
@@ -148,7 +158,10 @@ class _HauptState extends State<Haupt> {
             anfangsZiel: _bereich,
             titel: Text(s.app.name),
             logo: Padding(padding: const EdgeInsets.all(10), child: FarbLogo(sitzung: s, klein: true)),
-            aktionen: [_Menue(sitzung: s, stand: stand)],
+            // Konto-Menue der Basis: Einstellungen (Benachrichtigungen je Ordner,
+            // „Alles zeigen“ fuer Technik), Über, Abmelden
+            sitzung: s,
+            einstellungen: (_) => unterlagenEinstellungen(stand),
             ziele: [
               GeruestZiel(
                 titel: 'Ablage',
@@ -188,39 +201,4 @@ class _HauptState extends State<Haupt> {
       ),
     );
   }
-}
-
-/// Menue oben rechts: Anmeldung, Ueber, Abmelden (nicht auf geteilten
-/// Telefonen – dort meldet Rosenweg Geraet ab). Abmelden loescht gemerkte
-/// Dateien und meldet die Abfrage im Hintergrund ab.
-class _Menue extends StatelessWidget {
-  const _Menue({required this.sitzung, required this.stand});
-  final RosenwegSitzung sitzung;
-  final UnterlagenStand stand;
-
-  @override
-  Widget build(BuildContext context) => PopupMenuButton<String>(
-        tooltip: 'Mehr',
-        onSelected: (w) async {
-          switch (w) {
-            case 'anmeldung':
-              await zeigeAnmeldung(context, sitzung);
-            case 'ueber':
-              await zeigeUeber(context, sitzung.app);
-            case 'abmelden':
-              if (await frage(context, 'Abmelden?',
-                  'Danach musst du dich neu anmelden. Gemerkte Dateien und Benachrichtigungen auf diesem Gerät werden gelöscht.',
-                  ja: 'Abmelden')) {
-                await stand.abmelden();
-                await HintergrundAbfrage.abmelden(sitzung.app);
-                await sitzung.abmelden();
-              }
-          }
-        },
-        itemBuilder: (_) => [
-          PopupMenuItem(value: 'anmeldung', child: Text('Anmeldung: ${sitzung.name ?? 'angemeldet'}')),
-          PopupMenuItem(value: 'ueber', child: Text('Über ${sitzung.app.name}')),
-          if (!sitzung.geteiltesTelefon) const PopupMenuItem(value: 'abmelden', child: Text('Abmelden')),
-        ],
-      );
 }
