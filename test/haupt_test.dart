@@ -130,13 +130,37 @@ void main() {
     await oeffnen(t, 'Allgemein');
     expect(find.text('drivers'), findsNothing);
     expect(find.textContaining('2 Einträge ausgeblendet'), findsOneWidget);
-    await t.tap(find.byTooltip('Ordner'));
+    // „Alles zeigen“ steht in den Einstellungen (Konto-Menue auf der Startseite)
+    await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
+    await einstellungenOeffnen(t);
+    await zeile(t, find.textContaining('Alles zeigen'));
     await t.tap(find.textContaining('Alles zeigen'));
     await t.pumpAndSettle();
+    Navigator.of(t.element(find.byType(RosenwegEinstellungenSeite))).pop();
+    await t.pumpAndSettle();
+    await oeffnen(t, 'Allgemein');
     expect(find.text('drivers'), findsOneWidget);
     expect(find.text('desktop.ini'), findsOneWidget);
     expect(a.anfragen.any((r) => r.pfad.contains('documents-ordner?path=allgemein&alles=1')), isTrue);
+  });
+
+  testWidgets('Einstellungen: Ordner mit Benachrichtigung sehen und ausschalten', (t) async {
+    await zeigen(t);
+    await oeffnen(t, 'Allgemein');
+    await t.tap(find.byTooltip('Ordner'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Bei neuen Dateien benachrichtigen'));
+    await t.pumpAndSettle();
+    await t.pump(const Duration(seconds: 5)); // Meldung unten verschwinden lassen
+    await t.pumpAndSettle();
+    await t.tap(find.byType(BackButton));
+    await t.pumpAndSettle();
+    await einstellungenOeffnen(t);
+    await zeile(t, find.text('allgemein'));
+    await t.tap(find.text('allgemein'));
+    await t.pumpAndSettle();
+    expect(find.text('Noch für keinen Ordner eingeschaltet.'), findsOneWidget);
   });
 
   testWidgets('Neu seit dem letzten Öffnen: Zähler, Markierung', (t) async {
@@ -441,4 +465,20 @@ class _StueckTransport implements Transport {
       },
     );
   }
+}
+
+/// Konto-Menue → „Einstellungen“ (Seite der Basis mit den Abschnitten der App).
+Future<void> einstellungenOeffnen(WidgetTester t) async {
+  await t.tap(find.byTooltip('Konto'));
+  await t.pumpAndSettle();
+  await t.tap(find.byKey(const Key('konto-einstellungen')));
+  await t.pumpAndSettle();
+}
+
+/// Auf der Einstellungsseite bis zur Zeile scrollen (die Abschnitte der App
+/// stehen unter dem Rosenweg-Teil).
+Future<void> zeile(WidgetTester t, Finder f) async {
+  final liste = find.descendant(of: find.byType(RosenwegEinstellungenSeite), matching: find.byType(Scrollable));
+  await t.scrollUntilVisible(f, 200, scrollable: liste.first);
+  await t.pumpAndSettle();
 }

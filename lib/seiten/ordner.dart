@@ -160,7 +160,6 @@ class _OrdnerSeiteState extends State<OrdnerSeite> {
         CheckedPopupMenuItem(value: 'glocke', checked: glocke, child: const Text('Bei neuen Dateien benachrichtigen')),
       if (i.nextcloud != null && !stand.geteilt) const PopupMenuItem(value: 'nextcloud', child: Text('In Nextcloud öffnen')),
       if (i.projekt != null && !stand.geteilt) const PopupMenuItem(value: 'projekt', child: Text('In Rosenweg Projekte öffnen')),
-      if (stand.rechte.technik) CheckedPopupMenuItem(value: 'alles', checked: stand.allesZeigen, child: const Text('Alles zeigen (auch Treiber, Systemdateien)')),
     ];
     return [
       IconButton(tooltip: 'Neu laden', onPressed: _laden, icon: const Icon(Icons.refresh)),
@@ -182,8 +181,6 @@ class _OrdnerSeiteState extends State<OrdnerSeite> {
                 await linkOeffnen(context, Uri.parse(i.nextcloud!));
               case 'projekt':
                 await linkOeffnen(context, projektLink(stand.sitzung, i.projekt!));
-              case 'alles':
-                stand.allesZeigenSetzen(!stand.allesZeigen);
             }
           },
         ),

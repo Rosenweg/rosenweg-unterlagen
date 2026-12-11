@@ -17,16 +17,29 @@ void hintergrund() => HintergrundAbfrage.ausfuehren(appAngaben, unterlagenAbfrag
 /// auf geteilten Telefonen ueber Rosenweg Geraet) und der Updater
 /// (aus auf Rosenweg-Stationen und mit Rosenweg Geraet). Erst danach kommt
 /// [Haupt]; sie meldet die Abfrage im Hintergrund beim System an.
+///
+/// push: Meldungen ueber FCM, sonst eigene Verbindung (rosenweg_basis
+/// docs/push.md). Jede Meldung stoesst die Abfrage sofort an; bei offener App
+/// laden „Neu“ und offene Ordner neu ([neueDaten]).
+///
+/// vorfuehrung: im Play-Build „Vorführung ansehen“ mit der Attrappe (erfundene
+/// Ordner und Dateien, kein Server; Dateien und Merkliste nur im Speicher).
+/// RW_ATTRAPPE=1 startet gleich die Vorfuehrung.
 void main() {
-  final vorfuehrung = attrappe ? Attrappe() : null;
+  Attrappe? attrappe; // die der laufenden Vorfuehrung (Dateien)
   rosenwegStarten(
     appAngaben,
     (sitzung) => Haupt(
       sitzung: sitzung,
-      hintergrund: attrappe ? null : () => HintergrundAbfrage.anmelden(appAngaben, hintergrund),
-      transfer: vorfuehrung,
-      speicher: attrappe ? AppSpeicher.imSpeicher() : null,
+      // Vorfuehrung: nichts beim System anmelden, nichts auf dem Geraet speichern
+      hintergrund: vorfuehrungLaeuft ? null : () => HintergrundAbfrage.anmelden(appAngaben, hintergrund),
+      transfer: vorfuehrungLaeuft ? attrappe : null,
+      speicher: vorfuehrungLaeuft ? AppSpeicher.imSpeicher() : null,
     ),
-    sitzung: vorfuehrung != null ? RosenwegSitzung(appAngaben, transport: vorfuehrung) : null,
+    push: RosenwegPush(beiNachricht: (_) => neueDaten.value++),
+    vorfuehrung: RosenwegVorfuehrung(
+      transport: () => attrappe = Attrappe(),
+      text: 'Beispiel-Ordner und -Unterlagen erfundener Gemeinschaften',
+    ),
   );
 }
