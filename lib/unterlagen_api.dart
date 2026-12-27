@@ -95,7 +95,9 @@ class UnterlagenApi {
     try {
       return Datei.aus(await api.objekt('/api/documents-kennung/${Uri.encodeComponent(id)}'));
     } on ApiFehler catch (e) {
-      if (e.status == 404) return null;
+      // Nur die Antwort der API zaehlt, nicht das 404 eines Proxys (z. B. beim Neustart)
+      final j = e.json;
+      if (e.status == 404 && j is Map && j['error'] != null) return null;
       rethrow;
     }
   }

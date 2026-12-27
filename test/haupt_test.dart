@@ -375,6 +375,100 @@ void main() {
     expect(Benachrichtigung.attrappe, isEmpty, reason: 'nichts doppelt');
   });
 
+  group('Hintergrund: Meldungen verschwinden still', () {
+    const ordner = 'stweg3/06-protokolle';
+    Future<({Attrappe a, AppSpeicher ui, HintergrundKontext k, _Stoerbar t})> start() async {
+      final a = Attrappe();
+      final t = _Stoerbar(a);
+      final s = RosenwegSitzung(appAngaben, transport: t);
+      await s.starten();
+      final ui = AppSpeicher.imSpeicher();
+      await ui.schreiben(schluesselBenachrichtigen, [ordner]);
+      final k = HintergrundKontext(sitzung: s, speicher: AppSpeicher.imSpeicher(), imHintergrund: true);
+      await unterlagenAbfrage(k, oberflaeche: ui);
+      Benachrichtigung.attrappe = [];
+      return (a: a, ui: ui, k: k, t: t);
+    }
+
+    List<String> texte() => [for (final b in Benachrichtigung.attrappe!) b.text];
+
+    test('gelöscht oder aus dem Ordner verschoben: weg, der Rest bleibt', () async {
+      final x = await start();
+      for (final n in ['a', 'b', 'c']) {
+        x.a.neueDatei('$ordner/$n.pdf');
+      }
+      await unterlagenAbfrage(x.k, oberflaeche: x.ui);
+      expect(texte(), unorderedEquals(['a.pdf', 'b.pdf', 'c.pdf']));
+      await x.a.senden('DELETE', '/api/documents/$ordner/a.pdf');
+      await x.a.senden('POST', '/api/documents/move', koerper: {'from': '$ordner/b.pdf', 'to': 'stweg3/05-abrechnungen/b.pdf'});
+      await unterlagenAbfrage(x.k, oberflaeche: x.ui);
+      expect(texte(), ['c.pdf']);
+    });
+
+    test('Serverfehler und fremdes 404: nichts verschwindet, danach schon', () async {
+      final x = await start();
+      x.a.neueDatei('$ordner/a.pdf');
+      await unterlagenAbfrage(x.k, oberflaeche: x.ui);
+      await x.a.senden('DELETE', '/api/documents/$ordner/a.pdf');
+      for (final fehler in [500, 404]) {
+        x.t.kennungFehler = fehler;
+        await unterlagenAbfrage(x.k, oberflaeche: x.ui);
+        expect(texte(), ['a.pdf'], reason: 'Fehler $fehler');
+      }
+      x.t.kennungFehler = null;
+      await unterlagenAbfrage(x.k, oberflaeche: x.ui);
+      expect(texte(), isEmpty);
+    });
+
+    test('Sammelmeldung: erst weg, wenn keine der Dateien mehr da ist', () async {
+      final x = await start();
+      for (var i = 0; i < 5; i++) {
+        x.a.neueDatei('$ordner/n$i.pdf');
+      }
+      await unterlagenAbfrage(x.k, oberflaeche: x.ui);
+      expect(Benachrichtigung.attrappe!.single.titel, '5 neue Unterlagen');
+      for (var i = 0; i < 4; i++) {
+        await x.a.senden('DELETE', '/api/documents/$ordner/n$i.pdf');
+      }
+      await unterlagenAbfrage(x.k, oberflaeche: x.ui);
+      expect(Benachrichtigung.attrappe, hasLength(1));
+      await x.a.senden('DELETE', '/api/documents/$ordner/n4.pdf');
+      await unterlagenAbfrage(x.k, oberflaeche: x.ui);
+      expect(Benachrichtigung.attrappe, isEmpty);
+    });
+
+    test('Ordner abgewählt: weg, auch wenn gar keiner mehr gewählt ist', () async {
+      for (final wahl in [
+        <String>[],
+        ['stweg3/05-abrechnungen'],
+      ]) {
+        final x = await start();
+        x.a.neueDatei('$ordner/a.pdf');
+        await unterlagenAbfrage(x.k, oberflaeche: x.ui);
+        expect(texte(), ['a.pdf']);
+        await x.ui.schreiben(schluesselBenachrichtigen, wahl);
+        await unterlagenAbfrage(x.k, oberflaeche: x.ui);
+        expect(texte(), isEmpty, reason: '$wahl');
+      }
+    });
+
+    test('Viele offene Meldungen: je Abfrage begrenzt, alle kommen an die Reihe', () async {
+      final x = await start();
+      for (var i = 0; i < 27; i++) {
+        x.a.neueDatei('$ordner/v$i.pdf');
+        if (i % 3 == 2) await unterlagenAbfrage(x.k, oberflaeche: x.ui);
+      }
+      expect(Benachrichtigung.attrappe, hasLength(27));
+      for (var i = 0; i < 27; i++) {
+        await x.a.senden('DELETE', '/api/documents/$ordner/v$i.pdf');
+      }
+      await unterlagenAbfrage(x.k, oberflaeche: x.ui);
+      expect(Benachrichtigung.attrappe, hasLength(27 - pruefungenJeLauf));
+      await unterlagenAbfrage(x.k, oberflaeche: x.ui);
+      expect(Benachrichtigung.attrappe, isEmpty);
+    });
+  });
+
   test('Verweise: Datei per Kennung, Ordner per Pfad mit Umlauten, Ziele', () {
     expect((verweisLesen(Uri.parse('rosenweg://unterlagen/datei/AbCdEf123_-x')) as DateiVerweis).id, 'AbCdEf123_-x');
     expect(verweisLesen(Uri.parse('rosenweg://unterlagen/datei/zu-kurz')), isNull);
@@ -440,6 +534,22 @@ void main() {
 }
 
 /// Antwortet wie die Telefonanlage mit Stuecken ({binaer: …}).
+/// Leitet an die Attrappe weiter; Kennungs-Fragen scheitern auf Wunsch.
+class _Stoerbar implements Transport {
+  _Stoerbar(this.a);
+  final Attrappe a;
+
+  /// 500 = Fehler der API, 404 = fremde Seite (Proxy beim Neustart)
+  int? kennungFehler;
+
+  @override
+  Future<ApiAntwort> senden(String methode, String pfad, {Object? koerper}) async {
+    final f = kennungFehler;
+    if (f != null && pfad.startsWith('/api/documents-kennung/')) return (status: f, json: f == 404 ? null : {'error': 'Fehler'});
+    return a.senden(methode, pfad, koerper: koerper);
+  }
+}
+
 class _StueckTransport implements Transport {
   _StueckTransport(this.inhalt, this.fragen);
   final Uint8List inhalt;
