@@ -27,7 +27,7 @@ class BenachrichtigungenAbschnitt extends StatelessWidget {
           return EinstellungsAbschnitt(
             titel: 'Bei neuen Dateien benachrichtigen',
             symbol: Icons.notifications_outlined,
-            erklaerung: 'Für einen Ordner schaltest du das im Ordner ein: Menü „Ordner“ → „Bei neuen Dateien benachrichtigen“. '
+            erklaerung: 'Für einen Ordner schalten Sie das im Ordner ein: Menü „Ordner“ → „Bei neuen Dateien benachrichtigen“. '
                 'Es gilt nur auf diesem Gerät.',
             zeilen: [
               if (ordner.isEmpty) const EinstellungsWert(titel: 'Ordner', wert: 'Noch für keinen Ordner eingeschaltet.'),
