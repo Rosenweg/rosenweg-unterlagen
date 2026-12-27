@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/logo/rosenweg-unterlagen-512.png" width="96" alt="Logo"></p>
 <h1 align="center">Rosenweg Unterlagen</h1>
-<p align="center">Die Unterlagen der Gemeinschaft: Ordner deiner STWEG ansehen, suchen, Neues sehen; für Ausschuss und Technik ablegen und ordnen.</p>
+<p align="center">Die Unterlagen der Gemeinschaft: Ordner Ihrer STWEG ansehen, suchen, Neues sehen; für Ausschuss und Technik ablegen und ordnen.</p>
 <p align="center"><a href="docs/anleitung.md">Anleitung</a> · <a href="https://www.rosenweg4303.ch/apps">Herunterladen</a></p>
 
 Angelegt mit `werkzeug/neue-app.sh` aus der App-Vorlage von

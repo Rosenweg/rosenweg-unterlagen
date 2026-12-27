@@ -118,7 +118,7 @@ class _HauptState extends State<Haupt> {
         }
         if (!mounted) return;
         if (d == null) {
-          zeigeMeldung(context, 'Diese Unterlage gibt es nicht mehr, oder du darfst sie nicht sehen.', fehler: true);
+          zeigeMeldung(context, 'Diese Unterlage gibt es nicht mehr, oder Sie dürfen sie nicht sehen.', fehler: true);
           return;
         }
         await dateiZeigen(context, stand, d);

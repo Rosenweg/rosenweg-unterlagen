@@ -157,7 +157,7 @@ class NeuSeite extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.all(16),
                     child: Hinweis(stand.benachrichtigen.isEmpty
-                        ? 'Benachrichtigungen: in einem Ordner oben rechts „Bei neuen Dateien benachrichtigen“ wählen, z. B. bei den Protokollen deiner STWEG.'
+                        ? 'Benachrichtigungen: in einem Ordner oben rechts „Bei neuen Dateien benachrichtigen“ wählen, z. B. bei den Protokollen Ihrer STWEG.'
                         : 'Benachrichtigungen für: ${(stand.benachrichtigen.toList()..sort()).join(', ')}.'),
                   ),
               ],
@@ -249,7 +249,7 @@ class _PapierkorbSeiteState extends State<PapierkorbSeite> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: Text('Gelöschte und ersetzte Dateien bleiben ${widget.stand.rechte.papierkorbTage} Tage hier. '
-                'Zu sehen ist, was du am ursprünglichen Ort schreiben darfst.'),
+                'Zu sehen ist, was Sie am ursprünglichen Ort schreiben dürfen.'),
           ),
           if (l.isEmpty) const Padding(padding: EdgeInsets.all(24), child: Center(child: Text('Der Papierkorb ist leer.'))),
           for (final e in l)

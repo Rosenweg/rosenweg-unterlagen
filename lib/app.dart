@@ -12,7 +12,7 @@ const appAngaben = RosenwegApp(
   kennung: 'ch.rosenweg4303.unterlagen',
   name: 'Rosenweg Unterlagen',
   ordner: 'rosenweg-unterlagen',
-  beschreibung: 'Die Unterlagen der Gemeinschaft: Ordner deiner STWEG ansehen, suchen, Neues sehen; für Ausschuss und Technik ablegen und ordnen.',
+  beschreibung: 'Die Unterlagen der Gemeinschaft: Ordner Ihrer STWEG ansehen, suchen, Neues sehen; für Ausschuss und Technik ablegen und ordnen.',
   quelle: 'https://github.com/Rosenweg/rosenweg-unterlagen',
   logo: AssetImage('assets/logo/rosenweg-unterlagen-512.png'),
   // Farbe des Anmeldeschirms wie der Logo-Grund (assets/logo/erzeugen.sh GRUPPE);
